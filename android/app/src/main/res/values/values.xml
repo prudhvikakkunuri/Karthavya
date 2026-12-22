@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Habits</string>
+    <string name="app_name">Karthavya</string>
     <string name="today_widget">Today\'s habits and voice</string>
     <string name="mic_widget">Voice button</string>
     <string name="speak">Speak a note</string>

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Sign in to your habits</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><title>Sign in to Karthavya</title><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="theme-color" content="#cbb9ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Habits">
+<meta name="theme-color" content="#cbb9ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Karthavya">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@500..900&display=swap">
 <style>
 :root{--bg:#cbb9ff;--panel:#fffaf3;--ink:#2a1f47;--line:#2a1f47;--soft:#eadfff;--field:#fff;--e:#d9cbf5;--g1:#b5efcf;--g2:#86deb1;--g3:#3fbf83;--g4:#17885a;--k:#2a1f47;--hi:#ffffffb0;--lo:#2a1f4722;color-scheme:light;
@@ -30,5 +30,5 @@ input::placeholder{color:inherit;opacity:.65}
 r.dataset.mode=m||r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}
 </script>
 <style>body{min-height:100dvh;display:grid;place-items:center;padding:20px}form{width:min(400px,100%);display:grid;gap:18px}img{width:104px;border-radius:28px;border:2.5px solid var(--line);box-shadow:var(--clay)}label{display:grid;gap:8px;font-weight:800}button{min-height:54px;background:var(--green);color:var(--k);border-radius:20px}#m{font-weight:800;min-height:1.5em}</style></head>
-<body><form class="box" id="f"><img src="/icon-192.png" alt=""><h1 style="font-size:32px">Your habit tracker</h1><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button id="b">Sign in</button><p id="m" role="alert"></p></form>
+<body><form class="box" id="f"><img src="/icon-192.png" alt=""><h1 style="font-size:32px">Karthavya</h1><label>Password<input id="p" type="password" autocomplete="current-password" required></label><button id="b">Sign in</button><p id="m" role="alert"></p></form>
 <script>document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const m=document.getElementById('m'),b=document.getElementById('b');b.disabled=true;m.textContent='';try{const r=await fetch('/api/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:document.getElementById('p').value})});if(r.ok){location.replace('/');return}m.textContent=(await r.json()).error||'That did not work.'}catch(x){m.textContent='You are offline. Connect to sign in the first time.'}b.disabled=false})</script></body></html>

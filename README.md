@@ -1,4 +1,4 @@
-# 2027 habit tracker
+# Karthavya
 
 Habits, a journal with your own categories, analytics and an AI assistant. One site for Mac, Windows and phones, plus an Android app with home screen widgets.
 
@@ -46,8 +46,8 @@ After that, use only the new site. The two do not sync with each other.
 1. On GitHub open **Actions > Build Android app > Run workflow**.
 2. When it finishes, open the run and download **habit-tracker-android**. Unzip it to get the APK.
 3. Send the APK to your phone, open it, and allow installing from that source.
-4. Open **Habits**, type your site's address (for example `my-habits.vercel.app`) and sign in once.
-5. Long-press the home screen > **Widgets** > **Habits**, and add either:
+4. Open **Karthavya**, type your site's address (for example `my-habits.vercel.app`) and sign in once.
+5. Long-press the home screen > **Widgets** > **Karthavya**, and add either:
    - **Today's habits and voice:** progress, up to six habits you can tick, and a microphone.
    - **Voice button:** just the microphone.
 
