@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Habits</string>
+    <string name="today_widget">Today\'s habits and voice</string>
+    <string name="mic_widget">Voice button</string>
+    <string name="speak">Speak a note</string>
+    <string name="refresh">Refresh</string>
+    <color name="ink">#2A1F47</color>
+    <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#CBB9FF</item>
+        <item name="android:navigationBarColor">#CBB9FF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+    <style name="Voice" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:colorAccent">#B0456F</item>
+    </style>
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">40dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:drawablePadding">10dp</item>
+    </style>
+</resources>

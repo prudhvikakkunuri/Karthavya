@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: habit-tracker-2027
+    runtime: node
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: DATABASE_URL, sync: false }
+      - { key: APP_PASSWORD, sync: false }
+      - { key: AI_API_KEY, sync: false }

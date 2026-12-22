@@ -1,0 +1,11 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.habits.tracker'
+    compileSdk 35
+    defaultConfig { applicationId 'app.habits.tracker'; minSdk 26; targetSdk 34; versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer); versionName '1.0' }
+    // One fixed key, so a new build installs over the old one without losing anything. Keep your repository private.
+    signingConfigs { personal { storeFile file('personal.keystore'); storePassword 'habit-tracker'; keyAlias 'habit'; keyPassword 'habit-tracker' } }
+    buildTypes { release { signingConfig signingConfigs.personal; minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false }
+}

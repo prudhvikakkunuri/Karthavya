@@ -1,0 +1,9 @@
+{
+  "name": "habit-tracker-2027",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node host/render.js", "test": "node --test test/api.test.js" },
+  "dependencies": { "pg": "^8.13.0" }
+}

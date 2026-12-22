@@ -1,0 +1,7 @@
+node_modules
+.env
+.vercel
+.netlify
+android/.gradle
+android/app/build
+android/build
