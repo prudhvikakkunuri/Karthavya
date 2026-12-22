@@ -38,6 +38,17 @@ public class VoiceActivity extends Activity {
     private View resultBox;
     private Animation pulse;
 
+    static Intent speech() {
+        return new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault().toLanguageTag())
+            .putExtra(RecognizerIntent.EXTRA_PROMPT, "What should I note?");
+    }
+    static String words(int result, Intent data) {
+        ArrayList<String> l = result == RESULT_OK && data != null ? data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) : null;
+        return l == null || l.isEmpty() || l.get(0) == null ? "" : l.get(0).trim();
+    }
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         if (!Api.signedIn(this)) { startActivity(new Intent(this, MainActivity.class)); finish(); return; }
