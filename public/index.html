@@ -2,15 +2,15 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Karthavya</title>
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
-<meta name="theme-color" content="#cbb9ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Karthavya">
+<meta name="theme-color" id="tc" content="#cbb9ff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Karthavya">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400..700&family=Nunito:wght@500..900&display=swap">
 <style>
 :root{--bg:#cbb9ff;--panel:#fffaf3;--ink:#2a1f47;--line:#2a1f47;--soft:#eadfff;--field:#fff;--e:#d9cbf5;--g1:#b5efcf;--g2:#86deb1;--g3:#3fbf83;--g4:#17885a;--k:#2a1f47;--hi:#ffffffb0;--lo:#2a1f4722;color-scheme:light;
 --yellow:#ffd66e;--pink:#ff9ecb;--sky:#8accff;--orange:#ffa77d;--green:#7fe3b4;--lilac:#c3adff;
 --clay:inset 0 -6px 0 var(--lo),inset 0 5px 0 var(--hi),0 6px 0 var(--line);--clays:inset 0 -4px 0 var(--lo),inset 0 3px 0 var(--hi),0 3px 0 var(--line)}
-:root[data-mode=dark]{--bg:#2b2150;--panel:#44367a;--ink:#fff6ea;--line:#120b28;--soft:#5a4a96;--field:#33275f;--e:#5f4f9c;--g1:#3d7f7c;--g2:#46a78a;--g3:#66d6a5;--g4:#b4ffd9;--hi:#ffffff38;--lo:#120b2840;color-scheme:dark}
+:root[data-mode=dark]{--bg:#171326;--panel:#241e3b;--ink:#f5f0ff;--line:#0e0a1a;--soft:#332b54;--field:#1b162e;--e:#3d3461;--g1:#2e6b62;--g2:#3c9a7e;--g3:#5cd1a0;--g4:#a8f7d3;--hi:#ffffff1e;--lo:#09061258;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px/1.5 Nunito,ui-rounded,"Trebuchet MS",sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:Fredoka,ui-rounded,"Trebuchet MS",sans-serif;font-weight:600;line-height:1.05;margin:0}
@@ -30,10 +30,21 @@ input::placeholder{color:inherit;opacity:.65}
 </style>
 <script>
 {const r=document.documentElement;let m;try{m=localStorage.getItem('mode')}catch(e){}
-r.dataset.mode=m||r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light')}
+r.dataset.mode=m||r.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const d=r.dataset.mode==='dark';document.getElementById('tc')?.setAttribute('content',d?'#171326':'#cbb9ff');try{window.HabitAndroid?.setDark?.(d)}catch(e){}}
 </script></head><body>
 <style>
-header .wrap{display:flex;align-items:center;gap:12px;padding-block:20px 8px}
+:root[data-mode=dark] .box{border-color:#3f3564}
+:root[data-mode=dark] .chips button:not([aria-pressed=true]){background:var(--soft);border-color:#4b4075;color:var(--ink)}
+:root[data-mode=dark] .jf button:not(.add):not([aria-pressed=true]):not(.ln),:root[data-mode=dark] .row button:not(.add):not(.ln){background:var(--soft);border-color:#4b4075;color:var(--ink)}
+:root[data-mode=dark] textarea,:root[data-mode=dark] input{border-color:#4b4075}
+:root[data-mode=dark] textarea::placeholder,:root[data-mode=dark] input::placeholder{opacity:.58}
+:root[data-mode=dark] #fab{box-shadow:inset 0 -5px 0 #2a1f4726,inset 0 4px 0 #ffffff80,0 5px 0 #0e0a1a}
+:root[data-mode=dark] .h:not(.on){border-color:#3f3564}
+:root[data-mode=dark] .jl li{border-color:#3f3564}
+:root[data-mode=dark] nav a[aria-current]{border-color:#0e0a1a}
+:root[data-mode=dark] #mode{border-color:#4b4075}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:max(18px,env(safe-area-inset-top)) 8px}
 h1{font-size:clamp(26px,5vw,40px);margin-right:auto}
 #mode{flex:none;width:84px;height:46px;border-radius:30px;padding:0;background:var(--sky);position:relative}
 #mode i{position:absolute;top:3px;left:4px;width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line);background:var(--yellow);box-shadow:inset 0 -4px 0 #2a1f4722,inset 0 3px 0 #ffffffb0;transition:left .2s}
@@ -409,7 +420,7 @@ function render(force){
 function route(){const h=location.hash.slice(1);view=['year','journal','stats'].includes(h)||MONTHS.some(k=>slug(k)===h)?h:'today';render(true);
   const c=$('tabs').querySelector('[aria-current]');if(c)$('tabs').scrollLeft=c.offsetLeft-$('tabs').offsetLeft-60}
 let tt;function toast(s,u){undo=u||null;$('tt').textContent=s;$('tu').hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)}
-const label=()=>$('mode').setAttribute('aria-checked',document.documentElement.dataset.mode==='dark');
+const label=()=>{const d=document.documentElement.dataset.mode==='dark';$('mode').setAttribute('aria-checked',d);$('tc')?.setAttribute('content',d?'#171326':'#cbb9ff');try{window.HabitAndroid?.setDark?.(d)}catch(e){}};
 const here=()=>MONTHS.find(k=>slug(k)===view)||day.slice(0,7);
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 

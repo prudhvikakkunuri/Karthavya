@@ -4,9 +4,11 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
 import android.text.InputType;
+import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
@@ -26,6 +28,8 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
+        boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        applySystemBars(night);
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -65,9 +69,23 @@ public class MainActivity extends Activity {
         }).show();
     }
 
+    private void applySystemBars(boolean dark) {
+        int bg = dark ? 0xFF171326 : 0xFFCBB9FF;
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        if (web != null) web.setBackgroundColor(bg);
+        View decor = getWindow().getDecorView();
+        int flags = decor.getSystemUiVisibility();
+        int light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        decor.setSystemUiVisibility(dark ? (flags & ~light) : (flags | light));
+    }
+
     private final class Voice {
         @JavascriptInterface public void listen() {
             runOnUiThread(() -> { try { startActivityForResult(VoiceActivity.speech(), SPEECH); } catch (ActivityNotFoundException e) { heard(""); Toast.makeText(MainActivity.this, "This phone has no voice typing", Toast.LENGTH_LONG).show(); } });
+        }
+        @JavascriptInterface public void setDark(boolean dark) {
+            runOnUiThread(() -> applySystemBars(dark));
         }
     }
     private void heard(String t) { web.evaluateJavascript("window.onHabitVoice&&window.onHabitVoice(" + JSONObject.quote(t) + ")", null); }
