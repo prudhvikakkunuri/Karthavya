@@ -60,8 +60,8 @@ test('words survive when the AI fails', { skip: !run }, async () => {
   status = 401; const r = await hit('POST', 'agent', { rid: 'ask-00002', text: 'learned about tides', today: '2027-01-15' });
   assert.equal(r.b.failed, true); assert.match(r.b.reply, /key was not accepted/);
   assert.ok(Object.values(await db.all()).some(d => d.text === 'learned about tides'));
-  status = q => q.model === 'openai/gpt-oss-120b' ? 404 : 200; answer = { reply: 'ok', actions: [] };
-  assert.equal((await hit('POST', 'agent', { rid: 'ask-00003', text: 'hi', today: '2027-01-15' })).b.reply, 'ok'); assert.equal(ai.last.model, 'llama-3.3-70b-versatile'); status = 200;
+  status = q => q.model === 'llama-3.1-8b-instant' ? 404 : 200; answer = { reply: 'ok', actions: [] };
+  assert.equal((await hit('POST', 'agent', { rid: 'ask-00003', text: 'hi', today: '2027-01-15' })).b.reply, 'ok'); assert.equal(ai.last.model, 'openai/gpt-oss-120b'); status = 200;
 });
 test('too many wrong passwords are blocked', { skip: !run }, async () => {
   for (let i = 0; i < 10; i++) await hit('POST', 'login', { password: 'x' + i });
