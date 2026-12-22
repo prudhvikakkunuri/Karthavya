@@ -865,7 +865,7 @@ const ACT={
   jclose(){$('jd').close()},
   jai(){const t=$('jt').value.trim();if(!t){$('jt').focus();return}ACT.talk();$('ai').value=t;send().then(ok=>{if(ok&&$('jt'))$('jt').value=''})},
   span(b){amode=b.dataset.m||'week';render(true)},
-  amode(b){const nm2=b.dataset.m;if(nm2==='month'&&amode==='week')aref=aref.slice(0,7)+'-01';amode=nm2;acal.open=false;acal.m=aref.slice(0,7);render(true)},
+  amode(b){const nm2=b.dataset.m;if(nm2==='month'&&amode==='week')aref=aref.slice(0,7)+'-01';else if(nm2==='week'&&amode==='month'&&aref.slice(0,7)===today.slice(0,7))aref=today;amode=nm2;acal.open=false;acal.m=aref.slice(0,7);render(true)},
   apstep(b){const n=+b.dataset.n;if(amode==='week')aref=shiftDay(aref,n*7);else{const d=dt(aref.slice(0,7)+'-01');d.setMonth(d.getMonth()+n);aref=dk(d)}acal.m=aref.slice(0,7);render(true)},
   aptog(){acal.open=!acal.open;acal.m=aref.slice(0,7);render(true)},
   apcl(){acal.open=false;render(true);$('apbtn')?.focus()},
