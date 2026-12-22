@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="ink">#F5F0FF</color>
+    <color name="sub_ink">#BFB3DC</color>
+    <color name="card_bg">#241E3B</color>
+    <color name="card_line">#4B4075</color>
+    <color name="card_shadow">#0E0A1A</color>
+    <color name="field_bg">#1B162E</color>
+    <color name="box_off_bg">#332B54</color>
     <style name="App" parent="android:Theme.Material.NoActionBar">
         <item name="android:statusBarColor">#171326</item>
         <item name="android:navigationBarColor">#171326</item>

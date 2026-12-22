@@ -8,7 +8,7 @@
     android:paddingStart="16dp"
     android:paddingTop="12dp"
     android:paddingEnd="14dp"
-    android:paddingBottom="14dp">
+    android:paddingBottom="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -40,7 +40,7 @@
                 android:layout_marginTop="2dp"
                 android:ellipsize="end"
                 android:maxLines="2"
-                android:textColor="#5C4D82"
+                android:textColor="@color/sub_ink"
                 android:textSize="12sp" />
         </LinearLayout>
 

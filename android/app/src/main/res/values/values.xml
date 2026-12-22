@@ -6,6 +6,12 @@
     <string name="speak">Speak a note</string>
     <string name="refresh">Refresh</string>
     <color name="ink">#2A1F47</color>
+    <color name="sub_ink">#5C4D82</color>
+    <color name="card_bg">#FFFAF3</color>
+    <color name="card_line">#2A1F47</color>
+    <color name="card_shadow">#2A1F47</color>
+    <color name="field_bg">#FFFFFF</color>
+    <color name="box_off_bg">#EADFFF</color>
     <style name="App" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#CBB9FF</item>
         <item name="android:navigationBarColor">#CBB9FF</item>
@@ -26,13 +32,15 @@
     <style name="Row">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">40dp</item>
+        <item name="android:minHeight">36dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:drawablePadding">10dp</item>
+        <item name="android:paddingTop">2dp</item>
+        <item name="android:paddingBottom">2dp</item>
     </style>
 </resources>

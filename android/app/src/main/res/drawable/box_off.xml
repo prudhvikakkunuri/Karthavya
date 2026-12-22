@@ -1,1 +1,7 @@
-<?xml version="1.0" encoding="utf-8"?><shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle"><solid android:color="#EADFFF" /><stroke android:width="2dp" android:color="#2A1F47" /><corners android:radius="8dp" /><size android:width="24dp" android:height="24dp" /></shape>
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/box_off_bg" />
+    <stroke android:width="2dp" android:color="@color/card_line" />
+    <corners android:radius="7dp" />
+    <size android:width="22dp" android:height="22dp" />
+</shape>
