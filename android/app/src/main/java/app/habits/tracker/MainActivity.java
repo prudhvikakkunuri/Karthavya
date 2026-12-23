@@ -24,12 +24,15 @@ import org.json.JSONObject;
 public class MainActivity extends Activity {
     private static final int SPEECH = 8;
     private WebView web;
+    private boolean revealed = false;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         web = new WebView(this);
         boolean night = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
         applySystemBars(night);
+        if (b == null) web.setAlpha(0f);
+        else revealed = true;
         setContentView(web);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -46,7 +49,11 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { /* nothing opens it */ }
                 return true;
             }
-            @Override public void onPageFinished(WebView v, String url) { CookieManager.getInstance().flush(); Api.WORK.execute(() -> TodayWidget.refresh(getApplicationContext())); }
+            @Override public void onPageFinished(WebView v, String url) {
+                if (!revealed) { revealed = true; v.animate().alpha(1f).setDuration(260).start(); }
+                CookieManager.getInstance().flush();
+                Api.WORK.execute(() -> TodayWidget.refresh(getApplicationContext()));
+            }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame()) new AlertDialog.Builder(MainActivity.this).setMessage("Could not open " + Api.site(MainActivity.this) + ". Check your connection or the address.")
                     .setPositiveButton("Try again", (d, w) -> web.loadUrl(Api.site(MainActivity.this) + "/")).setNegativeButton("Change address", (d, w) -> askSite()).show();
