@@ -5,3 +5,5 @@ node_modules
 android/.gradle
 android/app/build
 android/build
+habit-tracker-android
+.DS_Store
