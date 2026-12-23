@@ -429,7 +429,7 @@ function write(id,patch){if(!ready){toast('Still connecting. Try again in a mome
 // --- reading
 const all=()=>ids().filter(i=>i.startsWith('h-')).map(i=>({id:i,...doc(i)})).filter(h=>h.name).sort((a,b)=>(a.o||0)-(b.o||0));
 const habits=m=>all().filter(h=>(h.start||'')<=m&&(!h.end||m<h.end));
-const mon=m=>doc('m-'+m),tick=(M,h,d)=>M.ticks?.[h]?.[d]===true;
+const mon=m=>doc('m-'+m),tick=(M,h,d)=>M.ticks?.[h]?.[d]===true,isRest=k=>mon(k.slice(0,7)).rest?.[+k.slice(8)]===true;
 const target=(h,m)=>Math.max(1,Math.round(dim(m)*(+h.pw||7)/7));
 function stats(m){const M=mon(m),H=habits(m),n=dim(m);let done=0,plan=0,cap=0;
   const by=H.map(h=>{let c=0;for(let d=1;d<=n;d++)c+=tick(M,h.id,d);const t=target(h,m);done+=c;plan+=t;cap+=Math.min(c,t);return{h,c,t}});
@@ -437,7 +437,7 @@ function stats(m){const M=mon(m),H=habits(m),n=dim(m);let done=0,plan=0,cap=0;
   return{H,M,n,by,done,plan,cap,score,pc:plan?Math.round(cap/plan*100):0}}
 const goals=m=>Object.entries(mon(m).goals||{}).filter(e=>e[1]).map(([id,g])=>({id,...g})).sort((a,b)=>(a.o||0)-(b.o||0));
 function streak(h){const d=dt(today);let n=0;const has=()=>{const k=dk(d);return tick(mon(k.slice(0,7)),h.id,+k.slice(8))};
-  if(!has())d.setDate(d.getDate()-1);while(has()){n++;d.setDate(d.getDate()-1)}return n}
+  if(!has()&&!isRest(dk(d)))d.setDate(d.getDate()-1);while(true){const k=dk(d);if(k<'2026-12-01')break;if(isRest(k)){d.setDate(d.getDate()-1);continue}if(has()){n++;d.setDate(d.getDate()-1)}else break}return n}
 
 // Hanuman ji, a different form for each weekday (0 is Sunday). r is the share of habits done: the glow grows with it, and at 1 petals fall.
 const FORMS=['Hanuman reaches for the sun','Hanuman in moonlit meditation','Hanuman carries the Sanjeevani mountain','Hanuman reads by lamplight','Hanuman gives his blessing','Hanuman with Ram in his heart','Hanuman the protector, tail aflame'];
@@ -519,13 +519,13 @@ async function dailyLine(){if(!ready||first.off||lineDay===today||doc('q-'+today
   try{if(APP)await APP.quote(k);else{const p=HA.quotePrompt(data(),k),r=await sample([{role:'user',content:p.system+'\n\n'+p.user}],{cache:false}),q=HA.quoteFrom(r.text,k);if(!doc('q-'+k).text)write('q-'+k,q)}}catch(e){/* the built-in line stays */}}
 
 // --- views
-function vToday(){const m=day.slice(0,7),n=+day.slice(8),M=mon(m),H=habits(m),S=stats(m),d=dt(day),c=H.filter(h=>tick(M,h.id,n)).length;
+function vToday(){const m=day.slice(0,7),n=+day.slice(8),M=mon(m),H=habits(m),S=stats(m),d=dt(day),c=H.filter(h=>tick(M,h.id,n)).length,rst=isRest(day);
   const rel=day===today?'Today':dk(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1))===today?'Yesterday':'Catching up';
   const left=H.length-c;
   return`<div class="two"><section class="box day d${d.getDay()}"><div class="top"><button id="pv" data-a="prev" aria-label="Previous day"${day<='2026-12-01'?' disabled':''}>&larr;</button><h2>${rel}</h2><button id="nx" data-a="next" aria-label="Next day"${day>=today?' disabled':''}>&rarr;</button></div>
   <div class="say"><b>${day===today?`Jai Shri Ram! ${hello()}`:esc(dayName(day))}</b><p>${esc(HA.quoteFor(data(),day).text)}</p></div><div class="hero"><div class="big">${n}</div>${pal(H.length?c/H.length:0,d.getDay())}</div><h2>${d.toLocaleDateString('en',{weekday:'long'})}, ${nm(m)}</h2><p class="fm">${FORMS[d.getDay()]}</p>
-  <div class="bar"><i style="width:${H.length?c/H.length*100:0}%"></i></div><p style="font-weight:800;margin-top:8px">${!H.length?'No habits yet':left?`${c} of ${H.length} done, ${left} to go`:'All done'}</p></section>
-  <section>${H.length?`<ul class="hs">${S.by.map(({h,c,t})=>{const on=tick(M,h.id,n),s=h.pw==7?streak(h):0;return`<li class="h ${on?'on':''}" style="${col(h.c)}"><button class="t" id="t-${esc(h.id)}" data-a="tick" data-h="${esc(h.id)}" data-m="${m}" data-d="${n}" aria-pressed="${on}"><span class="ck">${TICK}</span><span>${esc(h.name)}<small>${c} of ${t} days in ${nm(m)}${s>1?`, ${s} day streak`:''}</small></span></button><button class="ed" data-a="edit" data-h="${esc(h.id)}" aria-label="Edit ${esc(h.name)}">Edit</button></li>`}).join('')}</ul><div class="row"><button class="add" data-a="new">Add habit</button></div>`:none()}</section></div>${remindCard()}${H.length?yearChart():''}`}
+  <div class="bar"><i style="width:${H.length?c/H.length*100:0}%"></i></div><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap"><p style="font-weight:800">${rst?'Rest day \u2014 streaks are safe':!H.length?'No habits yet':left?`${c} of ${H.length} done, ${left} to go`:'All done'}</p><button type="button" data-a="restday" style="min-height:36px;padding:4px 12px;font-size:13px;background:#fffaf3;color:var(--k);border-radius:14px">${rst?'Resume day':'Rest day'}</button></div></section>
+  <section>${H.length?`<ul class="hs"${rst?' style="opacity:.78"':''}>${S.by.map(({h,c,t})=>{const on=tick(M,h.id,n),s=h.pw==7?streak(h):0;return`<li class="h ${on?'on':''}" style="${col(h.c)}"><button class="t" id="t-${esc(h.id)}" data-a="tick" data-h="${esc(h.id)}" data-m="${m}" data-d="${n}" aria-pressed="${on}"><span class="ck">${TICK}</span><span>${esc(h.name)}<small>${c} of ${t} days in ${nm(m)}${s>1?`, ${s} day streak`:''}</small></span></button><button class="ed" data-a="edit" data-h="${esc(h.id)}" aria-label="Edit ${esc(h.name)}">Edit</button></li>`}).join('')}</ul><div class="row"><button class="add" data-a="new">Add habit</button></div>`:none()}</section></div>${remindCard()}${H.length?yearChart():''}`}
 const none=()=>`<div class="box empty"><h2>No habits yet</h2><p>Begin with six basic ones you can rename, or add your own.</p><div class="row" style="margin:0"><button class="add" data-a="seed">Add six basics</button><button data-a="new">Add my own</button></div></div>`;
 function calSwitch(mode){return`<div class="mp-sw" role="group" aria-label="Calendar view"><a href="#week"${mode==='week'?' aria-current="page"':''}>Week</a><a href="#${slug(lastM)}"${mode==='month'?' aria-current="page"':''}>Month</a><a href="#year"${mode==='year'?' aria-current="page"':''}>Year</a></div>`}
 function weekStart(k){const d=dt(k);d.setDate(d.getDate()-d.getDay());return dk(d)}
@@ -675,7 +675,7 @@ function aFirstDay(HB){for(const [m,d] of upto()){const k=m+'-'+p2(d),M=mon(m);i
 function aDays(start,end){const L=[];for(let k=start;k<=end;k=shiftDay(k,1))L.push(k);return L}
 function aDayInfo(HB,k){const act=HB.filter(h=>aLive(h,k)),dn=act.filter(h=>tick(mon(k.slice(0,7)),h.id,+k.slice(8))).length;return{k,act:act.length,dn,sc:act.length?dn/act.length:0,perf:act.length>0&&dn===act.length}}
 function aCalc(HB,days,firstD){
-  const counted=days.filter(k=>firstD&&k>=firstD&&k<=today);
+  const counted=days.filter(k=>firstD&&k>=firstD&&k<=today&&!isRest(k));
   const by=HB.map(h=>{
     const ad=counted.filter(k=>aLive(h,k));
     const t=ad.length*(+h.pw||7)/7;
@@ -731,7 +731,9 @@ function aKps(cur,prev,word){
 function vStats(){
   const HB=all(),firstD=aFirstDay(HB),WN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WF=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const head=`<h2 style="font-size:clamp(34px,7vw,52px)">Analytics</h2>`;
-  const yours=`<section class="box" style="margin-top:26px"><h2>Your data</h2><p style="margin-top:8px;max-width:60ch">${APP?'Everything is stored in your own database, with a copy on each device you use. ':'Everything is saved to your Claude account. '}Take a backup now and then, or use one to move your habits and notes somewhere else.</p><div class="row"><button class="add" data-a="copy">Copy backup</button>${APP?'<button data-a="down">Download backup</button>':''}<button data-a="rest">Restore a backup</button></div></section>`;
+  const hasRem=!!(window.HabitAndroid?.setReminder);
+  const remOn=hasRem&&!!(window.HabitAndroid.isReminderOn?.());
+  const yours=`<section class="box" style="margin-top:26px"><h2>Your data</h2><p style="margin-top:8px;max-width:60ch">${APP?'Everything is stored in your own database, with a copy on each device you use. ':'Everything is saved to your Claude account. '}Take a backup now and then, or use one to move your habits and notes somewhere else.</p><div class="row"><button class="add" data-a="copy">Copy backup</button>${APP?'<button data-a="down">Download backup</button>':''}<button data-a="csv">Export CSV</button><button data-a="rest">Restore a backup</button>${hasRem?`<button type="button" data-a="remtog" aria-pressed="${remOn}">${remOn?'Evening reminder: On (8 PM)':'Evening reminder: Off'}</button>`:''}</div></section>`;
   if(!firstD)return head+`<div class="box" style="margin-top:20px"><h2>Nothing to measure yet</h2><p style="margin-top:8px">Tick a habit today and your first numbers show up here.</p></div>`+yours;
   const allNotes=HA.entries(data());
   if(amode==='all'){
@@ -849,6 +851,13 @@ const ACT={
   mode(){const r=document.documentElement,m=r.dataset.mode==='dark'?'light':'dark';r.dataset.mode=m;try{localStorage.setItem('mode',m)}catch(e){}label()},
   prev(){const d=dt(day);d.setDate(d.getDate()-1);day=dk(d);render()},
   next(){const d=dt(day);d.setDate(d.getDate()+1);if(dk(d)<=today)day=dk(d);render()},
+  restday(){const m=day.slice(0,7),dn=+day.slice(8),cur=isRest(day);if(write('m-'+m,{rest:{[dn]:!cur}}))toast(cur?'Resumed tracking for '+dayName(day):'Marked as rest day \u2014 streaks are safe',()=>write('m-'+m,{rest:{[dn]:cur}}))},
+  remtog(){try{const n=!window.HabitAndroid.isReminderOn();window.HabitAndroid.setReminder(n);render(true);toast(n?'Daily 8 PM reminder turned on':'Daily reminder turned off')}catch(e){}},
+  csv(){const ce=v=>`"${String(v??'').replace(/"/g,'""')}"`,rows=[['Date','Type','Name','Status','Details','Category','Due'].join(',')];const D=data(),HB=all(),CS=CT();
+    for(const m of MONTHS){const M=D['m-'+m]||{};const n=dim(m);for(let d=1;d<=n;d++){const k=m+'-'+p2(d);if(M.rest?.[d])rows.push([k,'Rest day','Paused','rest','','',''].map(ce).join(','));for(const h of HB)if(M.ticks?.[h.id]?.[d]===true)rows.push([k,'Habit',h.name,'done',`${h.pw||7} days/week`,'',''].map(ce).join(','))}
+      for(const g of Object.values(M.goals||{}))if(g)rows.push([m,'Goal',g.t,g.d?'done':'open','','',''].map(ce).join(','))}
+    for(const e of HA.entries(D))rows.push([e.day,'Note',KD[e.kind]?.[0]||e.kind,e.done?'done':'open',e.text,CS.find(c=>c.id===e.cat)?.name||'',e.due||''].map(ce).join(','));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv;charset=utf-8'}));a.download='karthavya-export-'+today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('CSV exported')},
   wprev(){const w=shiftDay(week,-7);if(w>=FIRST_WEEK){week=w;render(true)}},
   wnext(){const w=shiftDay(week,7);if(w<=LAST_WEEK){week=w;render(true)}},
   wday(b){day=b.dataset.k;location.hash='today'},

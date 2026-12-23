@@ -1,11 +1,14 @@
 package app.habits.tracker;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -93,6 +96,17 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void setDark(boolean dark) {
             runOnUiThread(() -> applySystemBars(dark));
+        }
+        @JavascriptInterface public boolean isReminderOn() {
+            return ReminderReceiver.enabled(MainActivity.this);
+        }
+        @JavascriptInterface public void setReminder(boolean on) {
+            runOnUiThread(() -> {
+                if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 19);
+                }
+                ReminderReceiver.setEnabled(MainActivity.this, on);
+            });
         }
     }
     private void heard(String t) { web.evaluateJavascript("window.onHabitVoice&&window.onHabitVoice(" + JSONObject.quote(t) + ")", null); }

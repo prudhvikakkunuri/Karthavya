@@ -82,7 +82,7 @@ public class TodayWidget extends AppWidgetProvider {
         v.setProgressBar(R.id.prog, 100, total == 0 ? 0 : Math.min(100, Math.round(done * 100f / total)), false);
         JSONArray rem = s.optJSONArray("remember");
         JSONObject first = rem == null ? null : rem.optJSONObject(0);
-        v.setTextViewText(R.id.sub, problem != null ? problem : first != null ? "Don't forget: " + first.optString("text") : !s.optString("quote").isEmpty() ? s.optString("quote") : streak > 1 ? streak + " day streak" : "Tap the mic to add anything");
+        v.setTextViewText(R.id.sub, problem != null ? problem : s.optBoolean("rest", false) ? "Rest day \u2014 streaks are safe" : first != null ? "Don't forget: " + first.optString("text") : !s.optString("quote").isEmpty() ? s.optString("quote") : streak > 1 ? streak + " day streak" : "Tap the mic to add anything");
         JSONArray h = s.optJSONArray("habits");
         for (int i = 0; i < ROWS.length; i++) {
             JSONObject x = h == null ? null : h.optJSONObject(i);
