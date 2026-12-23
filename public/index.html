@@ -386,7 +386,7 @@ button.ach-btn:hover .ach-b{filter:brightness(1.06)}
 :root[data-mode=dark] .ch-m.bot .ch-b{border-color:#3f3564;background:var(--panel)}
 :root[data-mode=dark] .ch-ac button{border-color:#4b4075}
 @media(prefers-reduced-motion:reduce){.ch-dots i{animation:none!important}}
-dialog [hidden]{display:none!important}#ar{display:grid;gap:8px}#ar[hidden]{display:none}#ar ul{margin:0;padding-left:20px;font-size:15px}#ar b{font-size:17px;white-space:pre-wrap}
+dialog [hidden]{display:none!important}
 #sync{font-size:14px;font-weight:800;background:var(--yellow);color:var(--k);border:2px solid var(--line);border-radius:14px;padding:2px 12px}#sync[hidden]{display:none}
 @media(max-width:760px){.jl li{padding:12px 14px}.ac{gap:4px 6px}.ac .sp{flex:1 1 0}.du{margin-left:8px;white-space:nowrap}}
 .jl li>span:empty{display:none}.jl li>span:empty+div{grid-column:1/-1}
@@ -404,7 +404,7 @@ dialog form{display:grid;gap:14px}dialog label{font-weight:800;display:grid;gap:
 .gr th:first-child{min-width:126px;width:126px;padding-left:14px}.box{padding:16px;border-radius:26px}.gr{padding:0 0 8px}.gr .hd{padding:16px 16px 8px}.hero svg{max-width:220px}.day.d2 .big,.day.d6 .big{font-size:78px}.d2 .hero svg,.d6 .hero svg{max-width:250px}
 button{line-height:1.25}.chips{gap:8px}.chips button{padding:6px 14px;min-height:42px;line-height:1.2}.row{gap:10px}.gf{gap:8px}.gf button{padding-inline:16px}
 .h .t{padding:10px 12px;gap:12px;font-size:17px;min-height:68px}.h .ed{padding:6px 12px;flex:none}
-dialog .box,dialog{padding:16px}#hx button{flex:1 1 30%;min-width:0;font-size:14px}#am{width:54px;min-width:54px!important}#ask .row button:not(#am){min-width:76px}
+dialog .box,dialog:not(#ask){padding:16px}#hx button{flex:1 1 30%;min-width:0;font-size:14px}
 .cal{padding:10px;max-width:100%}.cal .cg button{min-height:36px;font-size:14px}
 header .wrap{gap:8px}#sync{font-size:12px;padding:2px 10px}}
 </style>
@@ -1031,7 +1031,7 @@ addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='rf'){let d;try{d=JSON.parse($('rx').value).docs}catch(x){}const L=d&&typeof d==='object'?Object.entries(d).filter(([i,v])=>/^[hmjcq]-[A-Za-z0-9_-]{1,100}$/.test(i)&&obj(v)):[];if(!L.length){toast('That does not look like a backup from this tracker.');$('rs').close();return}if(L.every(([i,v])=>write(i,v))){$('rs').close();toast('Backup restored: '+L.length+' items')}}
   if(e.target.id==='gf'){const v=$('gi').value.trim();if(!v||!ready)return ready||toast('Still connecting. Try again in a moment.');$('gi').value='';write('m-'+here(),{goals:{[nid()]:{t:v,d:false,o:Date.now()}}});$('gi')?.focus()}});
 addEventListener('input',e=>{if(e.target.id==='jq'){jq=e.target.value;sift()}});
-$('ask').addEventListener('close',stopMic);
+$('ask').addEventListener('close',()=>{stopMic();stopSpeak()});
 addEventListener('focusin',e=>{if(e.target.matches('input:not([type=radio]):not([type=checkbox]),textarea')&&!e.target.closest('dialog'))document.body.classList.add('typing')});
 addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!a?.matches?.('input:not([type=radio]):not([type=checkbox]),textarea')||a.closest?.('dialog'))document.body.classList.remove('typing');if(held)render()},150));
 addEventListener('hashchange',route);
