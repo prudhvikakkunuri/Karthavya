@@ -234,7 +234,7 @@ public class VoiceActivity extends Activity {
             } catch (JSONException e) {
                 msg = "Something went wrong. Please try again.";
             }
-            final String m = msg; final JSONArray fu = u; final boolean cleared = ok;
+            final String m = msg; final String speakMsg = replyOnly(msg); final JSONArray fu = u; final boolean cleared = ok;
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
                 busy = false;
@@ -247,6 +247,7 @@ public class VoiceActivity extends Activity {
                 undoList = fu;
                 undo.setVisibility(fu != null && fu.length() > 0 ? View.VISIBLE : View.GONE);
                 close.setText("Done");
+                Tts.speak(VoiceActivity.this, speakMsg);
             });
             TodayWidget.refresh(app);
         });
@@ -264,7 +265,13 @@ public class VoiceActivity extends Activity {
         });
     }
 
+    private static String replyOnly(String full) {
+        int i = full.indexOf("\n\n");
+        return i > 0 ? full.substring(0, i) : full;
+    }
+
     @Override protected void onDestroy() {
+        Tts.stop();
         stopListening(true);
         if (recognizer != null) { try { recognizer.destroy(); } catch (RuntimeException ignored) {} recognizer = null; }
         super.onDestroy();

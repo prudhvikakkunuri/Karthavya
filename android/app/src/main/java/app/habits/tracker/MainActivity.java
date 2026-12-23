@@ -97,6 +97,12 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void setDark(boolean dark) {
             runOnUiThread(() -> applySystemBars(dark));
         }
+        @JavascriptInterface public void speak(String text) {
+            runOnUiThread(() -> Tts.speak(MainActivity.this, text));
+        }
+        @JavascriptInterface public void stopSpeak() {
+            runOnUiThread(Tts::stop);
+        }
         @JavascriptInterface public boolean isReminderOn() {
             return ReminderReceiver.enabled(MainActivity.this);
         }
@@ -115,5 +121,5 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b) { super.onSaveInstanceState(b); web.saveState(b); }
     @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); Api.WORK.execute(() -> TodayWidget.refresh(getApplicationContext())); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
-    @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
+    @Override protected void onDestroy() { Tts.shutdown(); web.destroy(); super.onDestroy(); }
 }

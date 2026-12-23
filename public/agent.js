@@ -72,10 +72,50 @@ Write your own words. Do not quote or imitate scripture, a song or a known sayin
     const pendingHabits = resting(docs, today) ? [] : R.H.filter(h => !ticked(docs, h.id, today)).map(h => h.name);
     const pendingTasks = R.E.filter(isOpen).slice(0, 20).map(e => ({ kind: e.kind, text: String(e.text).slice(0, 160), due: e.due || null, overdue: !!(e.due && e.due < today) }));
     const pendingGoals = R.G.filter(g => g.m === today.slice(0, 7) && !g.d).map(g => g.t);
+    const rangeDays = (a, b) => { const out = []; for (let k = a; k <= b; k = add(k, 1)) out.push(k); return out; };
+    const ws = add(today, -toDate(today).getUTCDay()), we = add(ws, 6);
+    const lws = add(ws, -7), lwe = add(ws, -1);
+    const m = today.slice(0, 7);
+    const pmDate = toDate(m + '-01'); pmDate.setUTCMonth(pmDate.getUTCMonth() - 1);
+    const pm = toKey(pmDate).slice(0, 7);
+    const allJ = entries(docs);
+    const periodInfo = (label, ds, gm) => {
+      const counted = ds.filter(k => k <= today && k >= FIRST && !resting(docs, k));
+      let tSum = 0, cSum = 0, dSum = 0;
+      const perH = R.H.map(h => {
+        const ad = counted.filter(k => (h.start || '') <= k.slice(0, 7) && (!h.end || k.slice(0, 7) < h.end));
+        const t = ad.length * (+h.pw || 7) / 7;
+        const d = ad.filter(k => ticked(docs, h.id, k)).length;
+        tSum += t; cSum += Math.min(d, t); dSum += d;
+        return { name: h.name, done: d, target: Math.round(t), pct: t > 0 ? Math.round(Math.min(1, d / t) * 100) : null };
+      }).filter(x => x.pct !== null).sort((a, b) => b.pct - a.pct || b.done - a.done);
+      const gs = gm ? Object.values(docs['m-' + gm]?.goals || {}).filter(Boolean) : null;
+      return {
+        period: label, range: ds[0] + ' to ' + ds[ds.length - 1],
+        completion_pct: tSum > 0 ? Math.round(cSum / tSum * 100) : null,
+        total_ticks: dSum,
+        top_habit: perH[0] || null,
+        lowest_habit: perH.length > 1 ? perH[perH.length - 1] : null,
+        notes_written: allJ.filter(e => e.day >= ds[0] && e.day <= ds[ds.length - 1]).length,
+        ...(gs ? { goals_done: gs.filter(g => g.d).length, goals_total: gs.length } : {})
+      };
+    };
+    const mDays = mm => rangeDays(mm + '-01', mm + '-' + p2(dim(mm)));
+    const top30 = R.H.map(h => ({ name: h.name, days_done_last_30: back(30).filter(k => ticked(docs, h.id, k)).length })).sort((a, b) => b.days_done_last_30 - a.days_done_last_30).slice(0, 3);
+    const insights = {
+      today_summary: { done: R.H.filter(h => ticked(docs, h.id, today)).length, total: R.H.length, rest_day: resting(docs, today), streak_days: summary(docs, today).streak, remaining: pendingHabits },
+      this_week: periodInfo('this week', rangeDays(ws, we)),
+      last_week: periodInfo('last week', rangeDays(lws, lwe)),
+      this_month: periodInfo('this month', mDays(m), m),
+      last_month: periodInfo('last month', mDays(pm), pm),
+      ahead_this_week: pendingTasks.filter(t => t.due && t.due <= we),
+      most_consistent_last_30_days: top30
+    };
     const ctx = {
       today: today + ' ' + WD[toDate(today).getUTCDay()],
       is_rest_day_today: resting(docs, today),
       pending: { habits_today: pendingHabits, tasks: pendingTasks, goals_this_month: pendingGoals },
+      insights,
       recent_and_coming_dates: Array.from({ length: 22 }, (_, i) => add(today, i - 7)).map(k => k + ' ' + WD[toDate(k).getUTCDay()]),
       habits: R.H.map((h, i) => ({ ref: 'H' + (i + 1), name: h.name, days_per_week: h.pw || 7, done_today: ticked(docs, h.id, today), done_yesterday: ticked(docs, h.id, add(today, -1)), done_last_7_days: back(7).filter(k => ticked(docs, h.id, k)).length, done_last_30_days: back(30).filter(k => ticked(docs, h.id, k)).length })),
       goals: R.G.map((g, i) => ({ ref: 'G' + (i + 1), month: g.m, text: g.t, done: !!g.d })),
@@ -108,6 +148,7 @@ Choosing:
 - What happened, thoughts, feelings: note, kind journal.
 - One message can need several actions. Split separate ideas into separate notes.
 - If they ask what is pending, left, due, overdue, or remaining today: answer clearly from ctx.pending (habits_today, tasks noting overdue ones first, and goals_this_month) with no actions.
+- If they ask for a summary of today, this week, last week, this month, last month, what's ahead this week, or what they spent the most time/effort on: answer conversationally using exact numbers from ctx.insights, with no actions.
 - If they say they are sick, travelling, or want to pause/rest for a day: use action rest for that date.
 - A question about their data: answer it in reply from the data below, with no actions.
 - If you can't tell which habit or note they mean, take no action on it and ask one short question in reply. Never remove a habit unless they clearly ask.

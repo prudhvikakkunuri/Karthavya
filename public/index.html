@@ -904,7 +904,7 @@ const ACT={
   atoday(){aref=today;acal.open=false;acal.m=today.slice(0,7);render(true);$('apbtn')?.focus()},
   areview(b){jkind='journal';view='journal';location.hash='journal';render(true);const t=$('jt');if(t){t.value=b.dataset.t;t.focus();t.setSelectionRange(t.value.length,t.value.length)}},
   talk(){$('ar').hidden=true;$('ai').value='';$('am').hidden=!mic();if(!$('ask').open)$('ask').showModal();$('ai').focus()},
-  askx(){stopMic();$('ask').close()},
+  askx(){stopMic();stopSpeak();$('ask').close()},
   mic(){hearing?stopMic():startMic()},
   async copy(){const t=JSON.stringify({app:'habit-tracker-2027',saved:new Date().toISOString(),docs:data()});try{await navigator.clipboard.writeText(t);toast('Backup copied. Paste it into a file or into your other tracker.')}catch(e){$('rx').value=t;$('rs').showModal();$('rx').select();toast('Copy the selected text yourself.')}},
   down(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'habit-tracker-2027',saved:new Date().toISOString(),docs:data()},null,1)],{type:'application/json'}));a.download='habit-backup-'+today+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},
@@ -921,8 +921,25 @@ function startMic(){const base=$('ai').value.trim();heard='';micOn(true);const s
   dict.cb={part:t=>show((heard+' '+t).trim()),fin:t=>{heard=(heard+' '+t).trim();show(heard)},end};
   dict.d.start().catch(e=>{dict.cb.end(e?.code==='dismissed'?'':'The microphone is not available here. You can type instead.')})}
 function stopMic(){if(!hearing)return;if(APP)hearing.stop?.();else dict.d.stop().catch(()=>{})}
+function stopSpeak(){try{window.HabitAndroid?.stopSpeak?.()}catch(e){}try{window.speechSynthesis?.cancel?.()}catch(e){}}
+function pickMaleVoice(){
+  const vs=window.speechSynthesis?.getVoices?.()||[];if(!vs.length)return null;
+  const hints=['male','daniel','david','mark','alex','fred','aaron','rishi','george','thomas','oliver','ryan','guy'];
+  let best=null,bs=-1;
+  for(const v of vs){const n=(v.name||'').toLowerCase(),l=(v.lang||'').toLowerCase();if(n.includes('female'))continue;let s=l.startsWith('en')?2:0;if(hints.some(h=>n.includes(h)))s+=5;if(s>bs){bs=s;best=v}}
+  return best;
+}
+function speakReply(text){
+  const t=String(text||'').trim();if(!t)return;
+  if(window.HabitAndroid?.speak){try{window.HabitAndroid.speak(t);return}catch(e){}}
+  if(!window.speechSynthesis)return;
+  try{window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickMaleVoice();if(v)u.voice=v;u.pitch=0.92;u.rate=1.0;window.speechSynthesis.speak(u)}catch(e){}
+}
 function tell(r){const e=$('ar');e.hidden=false;e.replaceChildren();const b=document.createElement('b');b.textContent=r.reply;e.append(b);if(r.did?.length){const u=document.createElement('ul');r.did.forEach(t=>{const l=document.createElement('li');l.textContent=t;u.append(l)});e.append(u)}
-  if(r.undo?.length){const k=document.createElement('button');k.type='button';k.textContent='Undo';k.style.justifySelf='start';k.onclick=()=>{r.undo.forEach(o=>write(o.id,o.patch));tell({reply:'Undone.'})};e.append(k)}}
+  const bar=document.createElement('div');bar.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin-top:4px';
+  if(r.reply&&r.reply!=='Working on it...'){const sp=document.createElement('button');sp.type='button';sp.textContent='Speak';sp.style.cssText='min-height:38px;padding:4px 14px;font-size:14px';sp.onclick=()=>speakReply(r.reply);bar.append(sp);const st=document.createElement('button');st.type='button';st.textContent='Stop';st.style.cssText='min-height:38px;padding:4px 14px;font-size:14px';st.onclick=stopSpeak;bar.append(st);try{if(localStorage.getItem('tts')!=='off')speakReply(r.reply)}catch(x){}}
+  if(r.undo?.length){const k=document.createElement('button');k.type='button';k.textContent='Undo';k.style.cssText='min-height:38px;padding:4px 14px;font-size:14px';k.onclick=()=>{r.undo.forEach(o=>write(o.id,o.patch));tell({reply:'Undone.'})};bar.append(k)}
+  if(bar.children.length)e.append(bar)}
 async function send(){const t=$('ai').value.trim();if(!t||busy)return false;if(!ready){tell({reply:'Still connecting. Try again in a moment.'});return false}
   busy=true;$('as').disabled=true;tell({reply:'Working on it...'});let ok=false;const rid='a'+nid();
   try{let r;if(APP)r=await APP.agent(t,rid,today);else{const p=HA.prompt(data(),today,t),a=await sample([{role:'user',content:p.system+'\n\n'+p.user}],{cache:false});r=HA.plan(a.text,data(),today,rid,Date.now());r.ops.forEach(o=>write(o.id,o.patch))}
