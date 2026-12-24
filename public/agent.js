@@ -50,8 +50,8 @@
   }
   function quotePrompt(docs, k) {
     const y = add(k, -1), S = summary(docs, y), past = Object.keys(docs).filter(i => i.startsWith('q-') && docs[i].text).sort().slice(-14).map(i => docs[i].text);
-    return { system: `You write one short daily line that a warm, playful clay Hanuman says to the owner of a habit tracker. Answer with ONE JSON object only: {"text": string}
-Rules: one or two sentences, 8 to 24 words, plain simple English, spoken directly to "you". It must be about the day's theme and feel fresh and specific, not a slogan. You may lightly draw on Hanuman's qualities: devotion, strength, humility, service, courage, the leap across the ocean, carrying the mountain.
+    return { system: `You write one short daily line for the owner of a habit tracker, in the voice of a warm, encouraging friend. Answer with ONE JSON object only: {"text": string}
+Rules: one or two sentences, 8 to 24 words, plain simple English, spoken directly to "you". It must be about the day's theme and feel fresh and specific, not a slogan. Keep it free of religious references.
 Write your own words. Do not quote or imitate scripture, a song or a known saying, and name no author. No greeting (it is added separately), no emoji, no hashtags, no quotation marks. Never shame them for a missed day.`,
       user: JSON.stringify({ theme: THEMES[dayNo(k) % 4], weekday: WD[toDate(k).getUTCDay()], yesterday: S.done + ' of ' + S.total + ' habits done', day_streak: S.streak, do_not_repeat: past }) };
   }
